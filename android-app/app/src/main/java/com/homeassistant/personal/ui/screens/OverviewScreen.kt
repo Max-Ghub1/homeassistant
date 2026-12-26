@@ -340,13 +340,18 @@ private fun OverviewLightsSection(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.clickable(onClick = onOpenLightsTab)
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpenLightsTab)
             ) {
                 Text(
-                    text = "Éclairage Philips Hue",
+                    text = "Éclairage",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = HaColors.TextPrimary
+                    color = HaColors.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 Box(
                     modifier = Modifier
@@ -358,7 +363,9 @@ private fun OverviewLightsSection(
                         text = "${activeLights.size} allumée${if (activeLights.size > 1) "s" else ""}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (activeLights.isNotEmpty()) Color(0xFFB45309) else HaColors.TextSecondary
+                        color = if (activeLights.isNotEmpty()) Color(0xFFB45309) else HaColors.TextSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -370,6 +377,8 @@ private fun OverviewLightsSection(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = HaColors.TextSecondary,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(HaColors.CardSurface)
@@ -384,7 +393,7 @@ private fun OverviewLightsSection(
                         .clickable(onClick = onOpenLightsTab)
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 ) {
-                    Text("Réglages", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HaColors.AmberPrimary)
+                    Text("Réglages", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HaColors.AmberPrimary, maxLines = 1, softWrap = false)
                     Icon(Icons.Rounded.ChevronRight, null, tint = HaColors.AmberPrimary, modifier = Modifier.size(16.dp))
                 }
             }
@@ -722,13 +731,17 @@ private fun OverviewShuttersCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = "Volets roulants",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = HaColors.TextPrimary
+                    color = HaColors.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 Box(
                     modifier = Modifier
@@ -740,7 +753,9 @@ private fun OverviewShuttersCard(
                         text = "$openCount/${shutters.size} ouverts",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = HaColors.SkyPrimary
+                        color = HaColors.SkyPrimary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -753,7 +768,7 @@ private fun OverviewShuttersCard(
                         .clickable { onSetAllShutters(true) }
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
-                    Text("Ouvrir", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = HaColors.TextPrimary)
+                    Text("Ouvrir", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = HaColors.TextPrimary, maxLines = 1, softWrap = false)
                 }
                 Box(
                     modifier = Modifier
@@ -762,7 +777,7 @@ private fun OverviewShuttersCard(
                         .clickable { onSetAllShutters(false) }
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
-                    Text("Fermer", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = HaColors.TextPrimary)
+                    Text("Fermer", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = HaColors.TextPrimary, maxLines = 1, softWrap = false)
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = HaColors.AmberPrimary, modifier = Modifier.size(18.dp))
             }

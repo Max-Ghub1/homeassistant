@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homeassistant.personal.data.HueLight
@@ -53,8 +54,8 @@ fun LightsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text("Philips Hue", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = HaColors.TextPrimary)
+                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text("Philips Hue", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = HaColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         text = "$onCount sur ${filteredLights.size} lumières allumées",
                         fontSize = 13.sp,
@@ -66,18 +67,18 @@ fun LightsScreen(
                         onClick = { onSetAllLights(true, if (selectedRoom == "Toutes") null else selectedRoom) },
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = HaColors.AmberPrimary),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Icon(Icons.Rounded.Lightbulb, null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Tout allumer", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Tout allumer", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
                         onClick = { onSetAllLights(false, if (selectedRoom == "Toutes") null else selectedRoom) },
                         shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text("Tout éteindre", fontSize = 12.sp, color = HaColors.TextPrimary)
+                        Text("Tout éteindre", fontSize = 12.sp, color = HaColors.TextPrimary, maxLines = 1, softWrap = false)
                     }
                 }
             }

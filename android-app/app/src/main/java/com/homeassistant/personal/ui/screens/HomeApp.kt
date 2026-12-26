@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homeassistant.personal.data.HomeTab
@@ -108,13 +109,17 @@ fun HomeApp(
                         color = HaColors.TextPrimary
                     )
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "${activeLights.size} lumière${if (activeLights.size > 1) "s" else ""} • $openShuttersCount/${state.shutters.size} volets ouverts",
                             fontSize = 12.sp,
-                            color = HaColors.TextSecondary
+                            color = HaColors.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
                         if (state.config.demoMode) {
                             Box(
@@ -123,7 +128,7 @@ fun HomeApp(
                                     .background(HaColors.AmberSoft)
                                     .padding(horizontal = 7.dp, vertical = 2.dp)
                             ) {
-                                Text("Démo", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HaColors.AmberPrimary)
+                                Text("Démo", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HaColors.AmberPrimary, maxLines = 1, softWrap = false)
                             }
                         } else {
                             val liveColor = when (state.wsState) {
@@ -142,7 +147,9 @@ fun HomeApp(
                                     text = "${state.wsState.label} • $netLabel",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = liveColor
+                                    color = liveColor,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
