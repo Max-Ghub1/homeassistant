@@ -194,6 +194,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val cfg = _uiState.value.config
         when {
             entityId.startsWith("light.") -> {
+                if (HomeAssistantApi.isSegmentLight(entityId, attrs.optString("friendly_name", ""))) return
                 val updated = HomeAssistantApi.parseLight(entityId, stateStr, attrs)
                 _uiState.update { st ->
                     val exists = st.lights.any { it.entityId == entityId }
@@ -236,7 +237,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         media = st.media.copy(
                             isShieldOn = shieldOn,
                             isPlaying = stateStr == "playing",
-                            currentApp = attrs.optString("app_name", attrs.optString("source", st.media.currentApp)).ifBlank { st.media.currentApp },
+                            currentApp = attrs.optString("app_name", attrs.optString("source", st.media.currentApp)).ifBlank { st.media.currentApp }.let { HomeAssistantApi.shieldAppDisplayName(it) },
                             mediaTitle = attrs.optString("media_title", st.media.mediaTitle).ifBlank { st.media.mediaTitle }
                         )
                     )
@@ -656,16 +657,35 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setVolume(volumePct: Int) {
         val clamped = volumePct.coerceIn(0, 100)
+        val previous = _uiState.value.media.volumePct
         _uiState.update { state ->
             state.copy(media = state.media.copy(volumePct = clamped, isMuted = false))
         }
-        callHaServiceIfLive(
-            "media_player",
-            "volume_set",
-            JSONObject()
-                .put("entity_id", _uiState.value.config.tvEntityId)
-                .put("volume_level", clamped / 100.0)
-        )
+        val cfg = _uiState.value.config
+        if (cfg.demoMode || cfg.accessToken.isBlank()) return
+        viewModelScope.launch {
+            val volumeEntity = cfg.tvEntityId.ifBlank { cfg.shieldEntityId }
+            val result = haApi.callService(
+                cfg,
+                "media_player",
+                "volume_set",
+                JSONObject()
+                    .put("entity_id", volumeEntity)
+                    .put("volume_level", clamped / 100.0)
+            )
+            if (result.isFailure) {
+                // Entité sans volume_set (ex. Android TV Remote) : monter/descendre par paliers avec volume_up / volume_down
+                val delta = clamped - previous
+                val steps = kotlin.math.abs(delta) / 5
+                if (steps > 0) {
+                    val service = if (delta > 0) "volume_up" else "volume_down"
+                    repeat(steps) {
+                        haApi.callService(cfg, "media_player", service, JSONObject().put("entity_id", volumeEntity))
+                        delay(120)
+                    }
+                }
+            }
+        }
     }
 
     fun stepVolume(delta: Int) {
@@ -698,14 +718,50 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 )
             )
         }
-        callHaServiceIfLive(
-            "media_player",
-            "select_source",
-            JSONObject()
-                .put("entity_id", _uiState.value.config.shieldEntityId)
-                .put("source", app.haSourceName)
-        )
-        showFeedback("Lancement de ${app.name} sur NVIDIA Shield")
+        val cfg = _uiState.value.config
+        if (cfg.demoMode || cfg.accessToken.isBlank()) {
+            showFeedback("Lancement de ${app.name} sur NVIDIA Shield")
+            return
+        }
+        viewModelScope.launch {
+            // Android TV Remote : lancement d'app via play_media (media_content_type=app, package)
+            val playMedia = haApi.callService(
+                cfg,
+                "media_player",
+                "play_media",
+                JSONObject()
+                    .put("entity_id", cfg.shieldEntityId)
+                    .put("media_content_type", "app")
+                    .put("media_content_id", shieldAppPackage(app))
+            )
+            if (playMedia.isFailure) {
+                // Repli : ancienne méthode select_source (Cast / TV)
+                haApi.callService(
+                    cfg,
+                    "media_player",
+                    "select_source",
+                    JSONObject()
+                        .put("entity_id", cfg.shieldEntityId)
+                        .put("source", app.haSourceName)
+                ).onFailure { err ->
+                    showFeedback("Erreur HA : ${err.message ?: "échec"}")
+                    return@launch
+                }
+            }
+            showFeedback("Lancement de ${app.name} sur NVIDIA Shield")
+        }
+    }
+
+    private fun shieldAppPackage(app: ShieldApp): String = when (app.id) {
+        "netflix" -> "com.netflix.ninja"
+        "youtube" -> "com.google.android.youtube.tv"
+        "prime" -> "com.amazon.amazonvideo.livingroom"
+        "disney" -> "com.disney.disneyplus"
+        "plex" -> "com.plexapp.android"
+        "canal" -> "com.canal.android.canal"
+        "spotify" -> "com.spotify.tv.android"
+        "twitch" -> "tv.twitch.android.app"
+        else -> app.haSourceName
     }
 
     fun selectTvInput(input: String) {

@@ -162,7 +162,10 @@ class HomeAssistantApi {
 
                         when {
                             entityId.startsWith("light.") && state != "unavailable" -> {
-                                lights.add(parseLight(entityId, state, attrs))
+                                val friendlyName = attrs.optString("friendly_name", "")
+                                if (!isSegmentLight(entityId, friendlyName)) {
+                                    lights.add(parseLight(entityId, state, attrs))
+                                }
                             }
 
                             entityId.startsWith("cover.") && state != "unavailable" -> {
@@ -227,7 +230,7 @@ class HomeAssistantApi {
                             entityId == config.shieldEntityId -> {
                                 isShieldOn = state != "off" && state != "unavailable" && state != "standby"
                                 isPlaying = state == "playing"
-                                shieldApp = attrs.optString("app_name", attrs.optString("source", "")).ifBlank { null }
+                                shieldApp = attrs.optString("app_name", attrs.optString("source", "")).ifBlank { null }?.let { shieldAppDisplayName(it) }
                                 shieldTitle = attrs.optString("media_title", "").ifBlank { null }
                                 if (volumePct == null && attrs.has("volume_level")) {
                                     volumePct = (attrs.optDouble("volume_level", 0.25) * 100).toInt().coerceIn(0, 100)
@@ -296,6 +299,26 @@ class HomeAssistantApi {
     }
 
     companion object {
+        /** Android TV Remote remonte le nom de package de l'app en cours : on l'affiche avec son nom lisible. */
+        fun shieldAppDisplayName(raw: String): String = when (raw) {
+            "com.netflix.ninja" -> "Netflix"
+            "com.google.android.youtube.tv" -> "YouTube"
+            "com.amazon.amazonvideo.livingroom" -> "Prime Video"
+            "com.disney.disneyplus" -> "Disney+"
+            "com.plexapp.android" -> "Plex"
+            "com.canal.android.canal" -> "myCANAL"
+            "com.spotify.tv.android" -> "Spotify"
+            "tv.twitch.android.app" -> "Twitch"
+            else -> raw
+        }
+
+        /** Les rubans/bandeaux Hue multi-segments exposent un segment par entité : on ne garde que l'entité principale. */
+        fun isSegmentLight(entityId: String, friendlyName: String): Boolean {
+            val id = entityId.lowercase()
+            val name = friendlyName.lowercase()
+            return id.contains("segment") || name.contains("segment")
+        }
+
         fun parseLight(entityId: String, state: String, attrs: JSONObject): HueLight {
             val friendlyName = attrs.optString("friendly_name", entityId.removePrefix("light."))
             val isOn = state == "on"
