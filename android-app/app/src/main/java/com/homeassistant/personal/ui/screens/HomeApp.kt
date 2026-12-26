@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homeassistant.personal.data.HomeTab
@@ -90,127 +90,169 @@ fun HomeApp(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // TOP HEADER (matching reference screenshot)
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = dateLabel,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = HaColors.TextSecondary
-                    )
-                    Text(
-                        text = greeting,
-                        fontSize = if (isTablet) 28.sp else 23.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = HaColors.TextPrimary
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = dateLabel,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = HaColors.TextSecondary
+                        )
+                        Text(
+                            text = greeting,
+                            fontSize = if (isTablet) 28.sp else 23.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = HaColors.TextPrimary
+                        )
+                    }
+
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "${activeLights.size} lumière${if (activeLights.size > 1) "s" else ""} • $openShuttersCount/${state.shutters.size} volets ouverts",
-                            fontSize = 12.sp,
-                            color = HaColors.TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
+                            text = timeLabel,
+                            fontSize = if (isTablet) 36.sp else 24.sp,
+                            fontWeight = FontWeight.Light,
+                            color = HaColors.TextPrimary,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable { viewModel.setAmbientClockMode(true) }
+                                .padding(horizontal = 4.dp)
                         )
-                        if (state.config.demoMode) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(HaColors.AmberSoft)
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            ) {
-                                Text("Démo", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HaColors.AmberPrimary, maxLines = 1, softWrap = false)
-                            }
-                        } else {
-                            val liveColor = when (state.wsState) {
-                                com.homeassistant.personal.data.WsConnectionState.LIVE -> HaColors.EmeraldPrimary
-                                com.homeassistant.personal.data.WsConnectionState.CONNECTING -> HaColors.AmberPrimary
-                                com.homeassistant.personal.data.WsConnectionState.OFFLINE -> HaColors.RosePrimary
-                            }
-                            val netLabel = if (state.isUsingExternalUrl) "Distant" else "Local"
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(liveColor.copy(alpha = 0.16f))
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "${state.wsState.label} • $netLabel",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = liveColor,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
+                        IconButton(
+                            onClick = { viewModel.toggleDarkMode() },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(HaColors.CardSurface)
+                        ) {
+                            Icon(
+                                imageVector = if (state.config.darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = "Changer de thème",
+                                tint = HaColors.AmberPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = { viewModel.refreshFromHomeAssistant() },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(HaColors.CardSurface)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Synchroniser",
+                                tint = HaColors.TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = { viewModel.openSettings(true) },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(HaColors.CardSurface)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = "Paramètres Home Assistant",
+                                tint = HaColors.TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
 
+                // COMPACT STATUS CHIPS (icônes + valeurs) + BADGE TEMPS RÉEL
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = timeLabel,
-                        fontSize = if (isTablet) 36.sp else 24.sp,
-                        fontWeight = FontWeight.Light,
-                        color = HaColors.TextPrimary,
+                    Row(
                         modifier = Modifier
-                            .clip(CircleShape)
-                            .clickable { viewModel.setAmbientClockMode(true) }
-                            .padding(horizontal = 4.dp)
-                    )
-                    IconButton(
-                        onClick = { viewModel.toggleDarkMode() },
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(HaColors.CardSurface)
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = if (state.config.darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = "Changer de thème",
-                            tint = HaColors.AmberPrimary,
-                            modifier = Modifier.size(18.dp)
+                        StatusIconChip(
+                            icon = Icons.Rounded.Lightbulb,
+                            text = "${activeLights.size}",
+                            highlighted = activeLights.isNotEmpty(),
+                            accent = HaColors.AmberPrimary,
+                            contentDescription = "${activeLights.size} lumière${if (activeLights.size > 1) "s" else ""} allumée${if (activeLights.size > 1) "s" else ""}",
+                            onClick = { viewModel.selectTab(HomeTab.LIGHTS) }
+                        )
+                        if (state.shutters.isNotEmpty()) {
+                            StatusIconChip(
+                                icon = Icons.Rounded.Blinds,
+                                text = "$openShuttersCount/${state.shutters.size}",
+                                highlighted = openShuttersCount > 0,
+                                accent = HaColors.SkyPrimary,
+                                contentDescription = "$openShuttersCount sur ${state.shutters.size} volets ouverts",
+                                onClick = { viewModel.selectTab(HomeTab.SHUTTERS) }
+                            )
+                        }
+                        StatusIconChip(
+                            icon = Icons.Rounded.Tv,
+                            text = "TV",
+                            highlighted = state.media.isTvOn,
+                            accent = HaColors.IndigoPrimary,
+                            contentDescription = if (state.media.isTvOn) "TV allumée" else "TV en veille",
+                            onClick = { viewModel.selectTab(HomeTab.MEDIA) }
+                        )
+                        StatusIconChip(
+                            icon = Icons.Rounded.CleaningServices,
+                            text = "${state.vacuum.batteryPct}%",
+                            highlighted = isVacuumRunning,
+                            accent = HaColors.EmeraldPrimary,
+                            contentDescription = "Robot aspirateur : ${state.vacuum.status.label}, batterie ${state.vacuum.batteryPct}%",
+                            onClick = { viewModel.selectTab(HomeTab.VACUUM) }
                         )
                     }
-                    IconButton(
-                        onClick = { viewModel.refreshFromHomeAssistant() },
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(HaColors.CardSurface)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Synchroniser",
-                            tint = HaColors.TextPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = { viewModel.openSettings(true) },
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(HaColors.CardSurface)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = "Paramètres Home Assistant",
-                            tint = HaColors.TextPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
+
+                    if (state.config.demoMode) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(HaColors.AmberSoft)
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                        ) {
+                            Text("Démo", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HaColors.AmberPrimary, maxLines = 1, softWrap = false)
+                        }
+                    } else {
+                        val liveColor = when (state.wsState) {
+                            com.homeassistant.personal.data.WsConnectionState.LIVE -> HaColors.EmeraldPrimary
+                            com.homeassistant.personal.data.WsConnectionState.CONNECTING -> HaColors.AmberPrimary
+                            com.homeassistant.personal.data.WsConnectionState.OFFLINE -> HaColors.RosePrimary
+                        }
+                        val netLabel = if (state.isUsingExternalUrl) "Distant" else "Local"
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(liveColor.copy(alpha = 0.16f))
+                                .padding(horizontal = 7.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "${state.wsState.label} • $netLabel",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = liveColor,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }
@@ -449,5 +491,42 @@ fun HomeApp(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StatusIconChip(
+    icon: ImageVector,
+    text: String,
+    highlighted: Boolean,
+    accent: Color,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    val tint = if (highlighted) accent else HaColors.TextSecondary
+    val bg = if (highlighted) accent.copy(alpha = 0.16f) else HaColors.CardSurfaceMuted.copy(alpha = 0.7f)
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(15.dp)
+        )
+        Text(
+            text = text,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = tint,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
