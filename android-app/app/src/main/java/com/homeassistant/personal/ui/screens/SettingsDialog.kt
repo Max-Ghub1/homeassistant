@@ -117,7 +117,7 @@ fun SettingsDialog(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
                         label = { Text("URL Locale Home Assistant OS") },
-                        placeholder = { Text("http://192.168.1.50:8123") },
+                        placeholder = { Text("http://192.168.1.50") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -125,8 +125,9 @@ fun SettingsDialog(
                     OutlinedTextField(
                         value = externalUrl,
                         onValueChange = { externalUrl = it },
-                        label = { Text("URL Externe (Nabu Casa / HTTPS — optionnel)") },
-                        placeholder = { Text("https://xxxxx.ui.nabu.casa") },
+                        label = { Text("URL Externe (Tailscale / Nabu Casa - optionnel)") },
+                        placeholder = { Text("http://homeassistant.tailxxxx.ts.net") },
+                        supportingText = { Text("Utilisée automatiquement hors de la maison (Tailscale actif sur le téléphone)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )

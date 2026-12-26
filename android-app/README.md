@@ -33,6 +33,19 @@ Pour connecter votre serveur Home Assistant :
 4. Renseignez l'URL de votre serveur (ex. `http://192.168.1.50:8123` ou `http://homeassistant.local:8123`), votre jeton, et si besoin les identifiants de vos entités (`vacuum.roborock`, `media_player.tv_salon`, `media_player.nvidia_shield`, `remote.nvidia_shield`).
 5. Appuyez sur **Tester la connexion**, puis **Enregistrer**.
 
+## Accès hors de la maison (Tailscale)
+
+L'application gère automatiquement deux adresses : elle essaie d'abord l'**URL locale** (rapide, sur le Wi-Fi de la maison) et bascule sur l'**URL externe** si la maison est injoignable. Le badge de l'écran d'accueil indique le mode actif (**Local** ou **Distant**).
+
+Pour un accès à distance privé et chiffré, sans exposer Home Assistant sur Internet :
+
+1. Installez l'application **Tailscale** sur le téléphone et connectez-la au même compte que votre instance Home Assistant (l'appareil Home Assistant est sur le même tailnet).
+2. Dans les paramètres de l'application, renseignez comme **URL externe** l'adresse de Home Assistant sur le tailnet, par exemple `http://homeassistant.tailxxxx.ts.net` (ou son adresse `100.x.x.x`), avec le même jeton.
+3. Laissez l'**URL locale** sur l'adresse du réseau de la maison (ex. `http://192.168.1.50`).
+4. **Tester la connexion** doit répondre `API running. (Local)` à la maison et `API running. (Distant)` avec Tailscale actif hors de la maison.
+
+Le trafic est chiffré de bout en bout par WireGuard (Tailscale) : le HTTP vers l'adresse tailnet ne sort jamais en clair sur Internet.
+
 ## Compilation de l'APK
 
 ```bash
